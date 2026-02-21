@@ -1,0 +1,25 @@
+{
+  "manifest_version": "0.3",
+  "name": "che-cn2tw-mcp",
+  "version": "0.1.0",
+  "description": "Convert Chinese Mainland terms to Taiwanese Mandarin — detect and replace cross-strait vocabulary differences with dictionary from g0v and Wikipedia",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/kiki830621/che-cn2tw-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kiki830621/che-cn2tw-mcp"
+  },
+  "server": {
+    "type": "binary",
+    "entry_point": "server/CheCn2TwMCP",
+    "mcp_config": {
+      "command": "$DIRNAME/server/CheCn2TwMCP",
+      "args": [],
+      "env": {}
+    }
+  },
+  "keywords": ["chinese", "taiwanese", "translation", "terminology", "localization", "i18n"]
+}
