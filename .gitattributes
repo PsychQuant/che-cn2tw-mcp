@@ -1,3 +1,2 @@
-*.png filter=lfs diff=lfs merge=lfs -text binary
-mcpb/server/* binary
-*.mcpb binary
+# No LFS needed — build artifacts are distributed via GitHub Release
+# Only use LFS for non-rebuildable files > 50MB (currently none)
