@@ -61,9 +61,16 @@ public final class TermDictionary {
     private let dictionaryURL: URL
     private let customURL: URL
 
-    public init() throws {
+    /// The dictionary of the current user, in `~/.che-cn2tw-mcp`.
+    public convenience init() throws {
         let home = FileManager.default.homeDirectoryForCurrentUser
-        dataDir = home.appendingPathComponent(".che-cn2tw-mcp")
+        try self.init(dataDir: home.appendingPathComponent(".che-cn2tw-mcp"))
+    }
+
+    /// A dictionary stored in another folder. Tests use this, so that they never
+    /// read or change the user's own terms.
+    public init(dataDir: URL) throws {
+        self.dataDir = dataDir
         dictionaryURL = dataDir.appendingPathComponent("dictionary.json")
         customURL = dataDir.appendingPathComponent("custom.json")
 
@@ -124,53 +131,51 @@ public final class TermDictionary {
 
     // MARK: - Convert
 
+    /// Replaces every known term, the longest term first. Text that was replaced once is
+    /// not looked at again. `position` of a change is the index of the replacement in the
+    /// returned text, counted in characters.
     public func convert(text: String) -> ConvertResult {
-        var result = text
-        var changes: [ConvertChange] = []
+        // The text is kept as pieces, and only untouched pieces are searched. Indices are
+        // therefore never carried over from one version of a string to the next.
+        enum Piece {
+            case untouched(Substring)
+            case replaced(original: String, replacement: String)
+        }
 
-        // Track replaced ranges to avoid overlapping replacements
-        var replacedRanges: [Range<String.Index>] = []
+        var pieces: [Piece] = [.untouched(text[...])]
 
         for cnTerm in sortedCnTerms {
-            guard let twEntry = cnLookup[cnTerm] else { continue }
-            var searchStart = result.startIndex
-
-            while let range = result.range(of: cnTerm, range: searchStart..<result.endIndex) {
-                // Check overlap with already-replaced ranges
-                let overlaps = replacedRanges.contains { $0.overlaps(range) }
-                if overlaps {
-                    searchStart = range.upperBound
-                    continue
-                }
-
-                let position = result.distance(from: result.startIndex, to: range.lowerBound)
-                let lengthDiff = twEntry.twTerm.count - cnTerm.count
-
-                result.replaceSubrange(range, with: twEntry.twTerm)
-
-                let newUpperBound = result.index(range.lowerBound, offsetBy: twEntry.twTerm.count)
-                let newRange = range.lowerBound..<newUpperBound
-
-                // Adjust existing ranges after this replacement
-                replacedRanges = replacedRanges.map { existingRange in
-                    if existingRange.lowerBound >= range.upperBound {
-                        let newLower = result.index(existingRange.lowerBound, offsetBy: lengthDiff)
-                        let newUpper = result.index(existingRange.upperBound, offsetBy: lengthDiff)
-                        return newLower..<newUpper
+            guard let twEntry = cnLookup[cnTerm], text.range(of: cnTerm) != nil else { continue }
+            pieces = pieces.flatMap { piece -> [Piece] in
+                guard case .untouched(var rest) = piece else { return [piece] }
+                var parts: [Piece] = []
+                while let range = rest.range(of: cnTerm) {
+                    if range.lowerBound > rest.startIndex {
+                        parts.append(.untouched(rest[..<range.lowerBound]))
                     }
-                    return existingRange
+                    parts.append(.replaced(original: cnTerm, replacement: twEntry.twTerm))
+                    rest = rest[range.upperBound...]
                 }
-
-                replacedRanges.append(newRange)
-                changes.append(ConvertChange(original: cnTerm, replacement: twEntry.twTerm, position: position))
-
-                searchStart = newUpperBound
+                if !rest.isEmpty { parts.append(.untouched(rest)) }
+                return parts
             }
         }
 
-        // Sort changes by position
-        let sortedChanges = changes.sorted { $0.position < $1.position }
-        return ConvertResult(text: result, changes: sortedChanges)
+        var result = ""
+        var changes: [ConvertChange] = []
+        var position = 0
+        for piece in pieces {
+            switch piece {
+            case .untouched(let part):
+                result += part
+                position += part.count
+            case .replaced(let original, let replacement):
+                changes.append(ConvertChange(original: original, replacement: replacement, position: position))
+                result += replacement
+                position += replacement.count
+            }
+        }
+        return ConvertResult(text: result, changes: changes)
     }
 
     // MARK: - Lookup

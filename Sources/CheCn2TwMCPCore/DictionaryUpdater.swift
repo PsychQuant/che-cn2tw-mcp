@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking  // URLSession lives here on Linux
+#endif
 
 public enum UpdateSource: String, CaseIterable {
     case g0vJSON = "g0v-json"
