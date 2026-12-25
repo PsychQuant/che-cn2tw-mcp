@@ -147,8 +147,8 @@ The `convert_text` tool uses a **longest-match-first** algorithm:
 Input:  "這個視頻的質量很高"
 Output: "這個影片的品質很高"
 Changes: [
-  { "視頻" → "影片", position: 3 },
-  { "質量" → "品質", position: 6 }
+  { "視頻" → "影片", position: 2 },
+  { "質量" → "品質", position: 5 }
 ]
 ```
 
