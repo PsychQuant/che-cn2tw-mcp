@@ -32,7 +32,7 @@ public actor CheCn2TwMCPServer {
         #else
         do {
             try await server.start(transport: StdioTransport())
-            await server.waitUntilCompleted()
+            try await server.waitUntilFinished()
         } catch {
             FileHandle.standardError.write(Data("Error: \(error)\n".utf8))
             exit(1)
