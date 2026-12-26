@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Fixed
 - Two requests can no longer touch the dictionary at the same moment. While an update waits for the network, others still run.
 - `convert_text` no longer crashes the server when a shorter Taiwanese term replaces a word in front of a term that was already replaced near the end of the text (for example `计算机和人工智能`). `position` in the change list is now always the position in the returned text.

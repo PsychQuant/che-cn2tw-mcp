@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "che-cn2tw-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Convert Chinese Mainland terms to Taiwanese Mandarin — detect and replace cross-strait vocabulary differences with dictionary from g0v and Wikipedia",
   "author": {
     "name": "Che Cheng"
