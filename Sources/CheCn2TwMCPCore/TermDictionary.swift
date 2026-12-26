@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Models
 
-public struct TermEntry: Codable, Equatable {
+public struct TermEntry: Codable, Equatable, Sendable {
     public let cnTerm: String
     public let twTerm: String
     public let category: String?

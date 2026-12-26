@@ -1,9 +1,12 @@
 import Foundation
 import MCP
+#if canImport(CheMCPKit)
+import CheMCPKit
+#endif
 
-public final class CheCn2TwMCPServer {
+/// An actor, so that no two requests change the dictionary at the same time.
+public actor CheCn2TwMCPServer {
     private let server: Server
-    private let transport: StdioTransport
     private let tools: [Tool]
     private let dictionary: TermDictionary
     private let updater: DictionaryUpdater
@@ -19,13 +22,23 @@ public final class CheCn2TwMCPServer {
             capabilities: .init(tools: .init())
         )
 
-        transport = StdioTransport()
         await registerHandlers()
     }
 
-    public func run() async throws {
-        try await server.start(transport: transport)
-        await server.waitUntilCompleted()
+    /// Serves standard input and output until the input ends, and then ends the process.
+    public func run() async -> Never {
+        #if canImport(CheMCPKit)
+        await StdioServer.run(server)
+        #else
+        do {
+            try await server.start(transport: StdioTransport())
+            try await server.waitUntilFinished()
+        } catch {
+            FileHandle.standardError.write(Data("Error: \(error)\n".utf8))
+            exit(1)
+        }
+        exit(0)
+        #endif
     }
 
     // MARK: - Tool Definitions
@@ -92,11 +105,11 @@ public final class CheCn2TwMCPServer {
     // MARK: - Handler Registration
 
     private func registerHandlers() async {
-        await server.withMethodHandler(ListTools.self) { _ in
+        await server.setHandler(for: ListTools.self) { _, _ in
             ListTools.Result(tools: self.tools)
         }
 
-        await server.withMethodHandler(CallTool.self) { params in
+        await server.setHandler(for: CallTool.self) { params, _ in
             await self.handleToolCall(name: params.name, arguments: params.arguments ?? [:])
         }
     }

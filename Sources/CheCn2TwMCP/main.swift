@@ -3,8 +3,8 @@ import CheCn2TwMCPCore
 
 do {
     let server = try await CheCn2TwMCPServer()
-    try await server.run()
+    await server.run()
 } catch {
-    fputs("Error: \(error)\n", stderr)
+    FileHandle.standardError.write(Data("Error: \(error)\n".utf8))
     exit(1)
 }

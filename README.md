@@ -6,7 +6,7 @@ Detects and replaces mainland Chinese vocabulary with Taiwan-standard phrasing, 
 
 ## Build
 
-Requires Swift 5.9+ and macOS 13+.
+Requires Swift 6.2.3 or later, and macOS 15 or Linux. 0.1.0 is the last version for macOS 13 and 14.
 
 ```bash
 git clone https://github.com/kiki830621/che-cn2tw-mcp.git
