@@ -3,19 +3,19 @@ import Foundation
 import FoundationNetworking  // URLSession lives here on Linux
 #endif
 
-public enum UpdateSource: String, CaseIterable {
+public enum UpdateSource: String, CaseIterable, Sendable {
     case g0vJSON = "g0v-json"
     case g0vCSV = "g0v-csv"
     case wikipedia = "wikipedia"
 }
 
-public struct UpdateResult {
+public struct UpdateResult: Sendable {
     public let source: UpdateSource
     public let entriesCount: Int
     public let error: String?
 }
 
-public final class DictionaryUpdater {
+public final class DictionaryUpdater: Sendable {
     private let session: URLSession
 
     public init() {
@@ -26,7 +26,8 @@ public final class DictionaryUpdater {
 
     // MARK: - Public API
 
-    public func update(sources: [UpdateSource], dictionary: TermDictionary) async -> [UpdateResult] {
+    /// Runs on the actor of the caller, which owns the dictionary.
+    public nonisolated(nonsending) func update(sources: [UpdateSource], dictionary: TermDictionary) async -> [UpdateResult] {
         var results: [UpdateResult] = []
 
         for source in sources {
