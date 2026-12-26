@@ -18,7 +18,7 @@ public actor CheCn2TwMCPServer {
 
         server = Server(
             name: "che-cn2tw-mcp",
-            version: "0.1.0",
+            version: "0.2.0",
             capabilities: .init(tools: .init())
         )
 
