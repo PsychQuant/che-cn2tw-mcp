@@ -5,6 +5,6 @@ do {
     let server = try await CheCn2TwMCPServer()
     await server.run()
 } catch {
-    fputs("Error: \(error)\n", stderr)
+    FileHandle.standardError.write(Data("Error: \(error)\n".utf8))
     exit(1)
 }
